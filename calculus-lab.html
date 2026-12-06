@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculus Lab — Derivatives, Integrals &amp; Limits</title>
+<meta name="description" content="An interactive calculus workbench: type any function, get its derivative, definite integral or limit — with a live graph.">
+<style>
+/* ============================================================
+   CALCULUS LAB — stylesheet
+   Sections: 1 tokens · 2 base · 3 header · 4 hero · 5 lab
+             6 results · 7 graph · 8 reference · 9 footer
+             10 responsive
+   ============================================================ */
+
+/* ---------- 1. Design tokens ---------- */
+:root{
+  --bg:#070b16;
+  --bg-2:#0b1224;
+  --card:rgba(255,255,255,.045);
+  --card-solid:#101a30;
+  --line:rgba(255,255,255,.10);
+  --line-strong:rgba(255,255,255,.18);
+  --text:#e9eefc;
+  --muted:#93a1c0;
+  --muted-2:#6f7d9c;
+  --accent:#4ade80;
+  --accent-2:#38bdf8;
+  --accent-3:#a78bfa;
+  --warn:#fbbf24;
+  --err:#fb7185;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --radius:16px;
+  --radius-sm:10px;
+}
+
+/* ---------- 2. Base ---------- */
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+section[id]{scroll-margin-top:80px}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--sans);
+  color:var(--text);
+  background:var(--bg);
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, rgba(74,222,128,.13), transparent 62%),
+    radial-gradient(820px 480px at 92% 2%, rgba(56,189,248,.14), transparent 60%),
+    radial-gradient(700px 620px at 50% 108%, rgba(167,139,250,.10), transparent 62%);
+  background-attachment:fixed;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{margin:0;line-height:1.2;letter-spacing:-.02em}
+p{margin:0}
+a{color:inherit}
+.wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 20px}
+.mono{font-family:var(--mono);font-variant-ligatures:none}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent);
+  padding:6px 12px;border:1px solid rgba(74,222,128,.30);
+  border-radius:999px;background:rgba(74,222,128,.08);
+}
+
+/* ---------- 3. Header ---------- */
+.site-header{
+  position:sticky;top:0;z-index:40;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(7,11,22,.72);
+  border-bottom:1px solid var(--line);
+}
+.site-header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:-.02em;font-size:17px}
+.brand .mark{
+  display:grid;place-items:center;width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(145deg,rgba(74,222,128,.22),rgba(56,189,248,.18));
+  border:1px solid rgba(74,222,128,.35);
+  font-family:var(--mono);font-size:19px;color:var(--accent);
+}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{
+  text-decoration:none;font-size:14px;color:var(--muted);
+  padding:7px 12px;border-radius:999px;transition:.18s;
+}
+.nav a:hover,.nav a:focus-visible{color:var(--text);background:rgba(255,255,255,.07);outline:none}
+
+/* ---------- 4. Hero ---------- */
+.hero{padding:72px 0 34px}
+.hero h1{font-size:clamp(32px,5.2vw,56px);font-weight:800;margin:18px 0 0}
+.hero h1 .grad{
+  background:linear-gradient(100deg,var(--accent) 0%,var(--accent-2) 48%,var(--accent-3) 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p.lede{max-width:640px;margin-top:16px;font-size:clamp(15px,1.6vw,18px);color:var(--muted)}
+.hero .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.fact{
+  font-size:13px;color:var(--muted);padding:8px 14px;border-radius:999px;
+  border:1px solid var(--line);background:var(--card);
+}
+.fact b{color:var(--text);font-weight:600}
+
+/* ---------- 5. Lab ---------- */
+.lab{padding:26px 0 10px}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+.section-head h2{font-size:clamp(22px,2.6vw,30px)}
+.section-head p{color:var(--muted);font-size:14.5px;max-width:560px;margin-top:6px}
+
+.tabs{
+  display:inline-flex;padding:5px;gap:4px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);
+  margin-bottom:16px;
+}
+.tab{
+  appearance:none;border:0;background:transparent;color:var(--muted);
+  font:inherit;font-size:14px;font-weight:600;cursor:pointer;
+  padding:9px 18px;border-radius:999px;transition:.18s;white-space:nowrap;
+}
+.tab:hover{color:var(--text)}
+.tab[aria-selected="true"]{
+  color:#06131f;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 6px 20px -8px rgba(74,222,128,.85);
+}
+.tab:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+
+.lab-grid{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,1fr);gap:18px;align-items:start}
+
+.panel{
+  border:1px solid var(--line);border-radius:var(--radius);
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  padding:20px;
+}
+.panel-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px}
+
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:7px}
+.field .hint{font-size:12px;color:var(--muted-2);margin-top:6px}
+.input-shell{position:relative;display:flex;align-items:center}
+.input-shell .pre{
+  position:absolute;left:14px;font-family:var(--mono);font-size:14px;color:var(--muted-2);pointer-events:none;
+}
+input[type="text"],input[type="number"]{
+  width:100%;font:inherit;font-family:var(--mono);font-size:15px;color:var(--text);
+  background:rgba(6,10,20,.75);
+  border:1px solid var(--line-strong);border-radius:var(--radius-sm);
+  padding:12px 14px;transition:.18s;
+}
+input.with-pre{padding-left:56px}
+input::placeholder{color:#5b6884}
+input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(74,222,128,.16);background:rgba(6,10,20,.95)}
+input[aria-invalid="true"]{border-color:var(--err);box-shadow:0 0 0 3px rgba(251,113,133,.15)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.chip{
+  appearance:none;font:inherit;font-family:var(--mono);font-size:12.5px;cursor:pointer;
+  color:var(--muted);background:rgba(255,255,255,.05);
+  border:1px solid var(--line);border-radius:999px;padding:5px 11px;transition:.16s;
+}
+.chip:hover{color:var(--text);border-color:var(--accent);background:rgba(74,222,128,.12)}
+.chip:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+
+.actions{display:flex;gap:10px;margin-top:4px}
+.btn{
+  appearance:none;font:inherit;font-weight:700;font-size:15px;cursor:pointer;
+  border-radius:var(--radius-sm);padding:12px 20px;border:1px solid transparent;transition:.18s;
+}
+.btn-primary{
+  flex:1;color:#06131f;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  box-shadow:0 10px 26px -12px rgba(74,222,128,.9);
+}
+.btn-primary:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-ghost{color:var(--muted);background:transparent;border-color:var(--line-strong)}
+.btn-ghost:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.btn:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+
+/* ---------- 6. Results ---------- */
+.output{display:flex;flex-direction:column;gap:16px;min-height:100%}
+.result-card{
+  border:1px solid rgba(74,222,128,.28);border-radius:var(--radius);
+  background:linear-gradient(160deg,rgba(74,222,128,.10),rgba(56,189,248,.06) 60%,transparent);
+  padding:20px;
+}
+.result-label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
+.result-value{
+  font-family:var(--mono);font-size:clamp(22px,3.4vw,32px);font-weight:600;
+  color:var(--accent);margin-top:8px;word-break:break-word;line-height:1.3;
+}
+.result-value.small{font-size:clamp(16px,2.2vw,21px);color:var(--text)}
+.result-sub{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:8px}
+
+.rows{display:flex;flex-direction:column;gap:1px;margin-top:2px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px dashed rgba(255,255,255,.08)}
+.row:last-child{border-bottom:0}
+.row .k{font-size:13.5px;color:var(--muted);flex:0 0 auto}
+.row .v{font-family:var(--mono);font-size:14px;text-align:right;word-break:break-word;color:var(--text)}
+
+.error-box{
+  border:1px solid rgba(251,113,133,.4);border-radius:var(--radius);
+  background:rgba(251,113,133,.09);padding:16px 18px;
+}
+.error-box .t{font-weight:700;color:var(--err);font-size:14px;margin-bottom:4px}
+.error-box .m{font-family:var(--mono);font-size:13.5px;color:#ffd9df;word-break:break-word}
+
+.limit-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;margin-top:4px}
+.limit-table th,.limit-table td{padding:7px 10px;text-align:right;border-bottom:1px solid rgba(255,255,255,.07)}
+.limit-table th{color:var(--muted-2);font-weight:600;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.limit-table td:first-child,.limit-table th:first-child{text-align:left;color:var(--muted)}
+
+/* ---------- 7. Graph ---------- */
+.graph-card{border:1px solid var(--line);border-radius:var(--radius);background:rgba(6,10,20,.6);padding:12px}
+#graph{display:block;width:100%;height:330px;border-radius:12px}
+.graph-legend{display:flex;flex-wrap:wrap;gap:14px;padding:8px 6px 2px;font-size:12.5px;color:var(--muted)}
+.graph-legend span{display:inline-flex;align-items:center;gap:7px}
+.swatch{width:16px;height:3px;border-radius:2px;display:inline-block}
+.swatch.curve{background:var(--accent)}
+.swatch.tangent{background:var(--accent-2)}
+.swatch.area{background:rgba(167,139,250,.75)}
+
+/* ---------- 8. Reference ---------- */
+.reference{padding:64px 0 10px}
+.ref-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-top:22px}
+table.ref{width:100%;border-collapse:collapse;font-size:14px}
+table.ref th,table.ref td{padding:11px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)}
+table.ref th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-2);font-weight:600}
+table.ref td:first-child{font-family:var(--mono);color:var(--text);white-space:nowrap}
+table.ref td:last-child{font-family:var(--mono);color:var(--accent)}
+table.ref tr:last-child td{border-bottom:0}
+table.ref tbody tr:hover{background:rgba(255,255,255,.03)}
+
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:22px}
+.idea{border:1px solid var(--line);border-radius:var(--radius);padding:20px;background:var(--card)}
+.idea h3{font-size:16px;margin-bottom:8px}
+.idea p{font-size:14px;color:var(--muted)}
+.idea .eq{font-family:var(--mono);font-size:14.5px;color:var(--accent-2);margin-top:12px;display:block;overflow-x:auto;white-space:nowrap;padding-bottom:2px}
+
+/* ---------- 9. Footer ---------- */
+.site-footer{margin-top:70px;border-top:1px solid var(--line);padding:26px 0 34px}
+.site-footer .wrap{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:center}
+.site-footer p{font-size:13px;color:var(--muted-2)}
+.stamp{font-family:var(--mono);font-size:11.5px;color:#5b6884}
+
+/* ---------- 10. Responsive ---------- */
+@media (max-width:900px){
+  .lab-grid{grid-template-columns:1fr}
+  .hero{padding:52px 0 24px}
+  .nav a{padding:6px 9px;font-size:13px}
+}
+@media (max-width:560px){
+  .wrap{padding:0 15px}
+  .site-header .wrap{height:58px}
+  .nav{display:none}
+  .tabs{width:100%;justify-content:space-between}
+  .tab{padding:9px 10px;font-size:13px;flex:1}
+  #graph{height:250px}
+  .panel{padding:16px}
+  .result-card{padding:16px}
+  .two-col{grid-template-columns:1fr}
+  .brand span.name{font-size:15px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}
+</style>
+</head>
+<body id="top">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark">∫</span><span class="name">Calculus Lab</span></a>
+    <nav class="nav">
+      <a href="#lab">Workbench</a>
+      <a href="#rules">Rules</a>
+      <a href="#integrals">Integrals</a>
+      <a href="#ideas">Key ideas</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Interactive · No sign-up · Runs in your browser</span>
+      <h1>Type a function.<br><span class="grad">See the calculus.</span></h1>
+      <p class="lede">
+        Calculus Lab differentiates, integrates and takes limits of the functions you type — symbolically where it can,
+        numerically where it must — and draws the result next to it. Built with plain HTML, CSS and JavaScript.
+      </p>
+      <div class="facts">
+        <span class="fact"><b>3</b> tools — derivative, integral, limit</span>
+        <span class="fact"><b>Live</b> graph with tangent &amp; area</span>
+        <span class="fact"><b>Symbolic</b> d/dx for real expressions</span>
+        <span class="fact"><b>0</b> dependencies</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ WORKBENCH ============ -->
+  <section class="lab" id="lab">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>The workbench</h2>
+          <p>Write the function in terms of <span class="mono">x</span>. Use <span class="mono">*</span>, <span class="mono">/</span>, <span class="mono">^</span>, brackets, and functions like <span class="mono">sin</span>, <span class="mono">cos</span>, <span class="mono">tan</span>, <span class="mono">ln</span>, <span class="mono">log</span>, <span class="mono">sqrt</span>, <span class="mono">exp</span>, <span class="mono">abs</span>.</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Calculator mode">
+        <button class="tab" role="tab" id="tab-derivative" aria-selected="true" data-mode="derivative">Derivative</button>
+        <button class="tab" role="tab" id="tab-integral" aria-selected="false" data-mode="integral">Integral</button>
+        <button class="tab" role="tab" id="tab-limit" aria-selected="false" data-mode="limit">Limit</button>
+      </div>
+
+      <div class="lab-grid">
+        <!-- input side -->
+        <form class="panel" id="form" novalidate autocomplete="off">
+          <div class="panel-title" id="panelTitle">Derivative · d/dx</div>
+
+          <div class="field">
+            <label for="fn">Function f(x)</label>
+            <div class="input-shell">
+              <span class="pre" id="fnPre">f(x) =</span>
+              <input type="text" id="fn" class="with-pre" value="x^2" spellcheck="false" placeholder="e.g. sin(x)*x">
+            </div>
+            <div class="chips" id="examples"></div>
+          </div>
+
+          <div class="field" id="pointField">
+            <label for="point">Evaluate at x =</label>
+            <input type="number" id="point" value="2" step="any">
+          </div>
+
+          <div class="field two-col" id="intervalField" hidden>
+            <div>
+              <label for="lower">Lower limit a</label>
+              <input type="number" id="lower" value="0" step="any">
+            </div>
+            <div>
+              <label for="upper">Upper limit b</label>
+              <input type="number" id="upper" value="1" step="any">
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn btn-primary" id="solveBtn">Compute</button>
+            <button type="button" class="btn btn-ghost" id="resetBtn">Reset</button>
+          </div>
+        </form>
+
+        <!-- output side -->
+        <div class="output">
+          <div class="result-card" id="resultCard" aria-live="polite">
+            <div class="result-label" id="resultLabel">Derivative at x = 2</div>
+            <div class="result-value" id="resultValue">4</div>
+            <div class="result-sub" id="resultSub">f′(2) = 4</div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Working</div>
+            <div class="rows" id="steps"></div>
+            <div id="extra"></div>
+          </div>
+
+          <div class="graph-card">
+            <canvas id="graph" role="img" aria-label="Graph of the function"></canvas>
+            <div class="graph-legend" id="legend">
+              <span><i class="swatch curve"></i>f(x)</span>
+              <span><i class="swatch tangent"></i>tangent at the point</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RULES ============ -->
+  <section class="reference" id="rules">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Differentiation rules</h2>
+          <p>The engine applies exactly these rules, recursively, to the expression you type.</p>
+        </div>
+      </div>
+      <div class="ref-grid">
+        <div class="panel">
+          <div class="panel-title">Core rules</div>
+          <table class="ref">
+            <thead><tr><th>Rule</th><th>Statement</th></tr></thead>
+            <tbody>
+              <tr><td>Constant</td><td>d/dx [c] = 0</td></tr>
+              <tr><td>Power</td><td>d/dx [xⁿ] = n·xⁿ⁻¹</td></tr>
+              <tr><td>Sum</td><td>(f ± g)′ = f′ ± g′</td></tr>
+              <tr><td>Product</td><td>(f·g)′ = f′g + fg′</td></tr>
+              <tr><td>Quotient</td><td>(f/g)′ = (f′g − fg′)/g²</td></tr>
+              <tr><td>Chain</td><td>[f(g(x))]′ = f′(g(x))·g′(x)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <div class="panel-title">Standard derivatives</div>
+          <table class="ref">
+            <thead><tr><th>Function</th><th>Derivative</th></tr></thead>
+            <tbody>
+              <tr><td>eˣ</td><td>eˣ</td></tr>
+              <tr><td>ln x</td><td>1/x</td></tr>
+              <tr><td>sin x</td><td>cos x</td></tr>
+              <tr><td>cos x</td><td>−sin x</td></tr>
+              <tr><td>tan x</td><td>1/cos²x</td></tr>
+              <tr><td>√x</td><td>1/(2√x)</td></tr>
+              <tr><td>arctan x</td><td>1/(1+x²)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INTEGRALS ============ -->
+  <section class="reference" id="integrals" style="padding-top:44px">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Standard integrals</h2>
+          <p>The workbench integrates numerically (Simpson's rule), so these are for checking your own answers by hand.</p>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:22px">
+        <table class="ref">
+          <thead><tr><th>Integrand</th><th>Antiderivative (+ C)</th></tr></thead>
+          <tbody>
+            <tr><td>xⁿ  (n ≠ −1)</td><td>xⁿ⁺¹/(n+1)</td></tr>
+            <tr><td>1/x</td><td>ln|x|</td></tr>
+            <tr><td>eˣ</td><td>eˣ</td></tr>
+            <tr><td>sin x</td><td>−cos x</td></tr>
+            <tr><td>cos x</td><td>sin x</td></tr>
+            <tr><td>sec²x</td><td>tan x</td></tr>
+            <tr><td>1/(1+x²)</td><td>arctan x</td></tr>
+            <tr><td>1/√(1−x²)</td><td>arcsin x</td></tr>
+            <tr><td>ln x</td><td>x·ln x − x</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ IDEAS ============ -->
+  <section class="reference" id="ideas" style="padding-top:44px">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>Three ideas the whole subject rests on</h2>
+          <p>Everything in the workbench above is one of these three, computed.</p>
+        </div>
+      </div>
+      <div class="ideas">
+        <div class="idea">
+          <h3>1 · Derivative is a limit</h3>
+          <p>The slope at a point is the limit of slopes of secant lines as the gap shrinks to zero. Every rule in the table is proved from this one line.</p>
+          <code class="eq">f′(a) = lim h→0 [f(a+h) − f(a)] / h</code>
+        </div>
+        <div class="idea">
+          <h3>2 · Integral is a sum</h3>
+          <p>Slice the area under the curve into thin rectangles and let the slices get thinner. The limit of that sum is the definite integral — which is why Simpson's rule gets so close.</p>
+          <code class="eq">∫ₐᵇ f = lim n→∞ Σ f(xᵢ)·Δx</code>
+        </div>
+        <div class="idea">
+          <h3>3 · The two undo each other</h3>
+          <p>The Fundamental Theorem of Calculus says differentiating an accumulated area gives back the original function. That is why one table serves both columns.</p>
+          <code class="eq">d/dx ∫ₐˣ f(t) dt = f(x)</code>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Calculus Lab — built with HTML, CSS and JavaScript. No libraries, no tracking.</p>
+    <p class="stamp">v1.0 · build 2026-12-06 18:40 IST</p>
+  </div>
+</footer>
+
+<script>
+/* ==================================================================
+   CALCULUS LAB — script
+   1. Expression language (tokenizer, parser, AST)
+   2. Evaluation
+   3. Symbolic differentiation + simplification + printing
+   4. Numerical methods (Simpson, limits, tangents)
+   5. Graph renderer (canvas)
+   6. UI wiring
+   ================================================================== */
+(function () {
+  'use strict';
+
+  /* ============ 1. Expression language ============ */
+
+  function CalcError(message) {
+    this.name = 'CalcError';
+    this.message = message;
+  }
+  CalcError.prototype = Object.create(Error.prototype);
+
+  // AST constructors with light simplification baked in.
+  function num(v) { return { type: 'num', value: v }; }
+  function isNum(n, v) {
+    return n.type === 'num' && (v === undefined || Math.abs(n.value - v) < 1e-12);
+  }
+  function neg(a) {
+    if (a.type === 'num') return num(-a.value);
+    if (a.type === 'neg') return a.arg;
+    return { type: 'neg', arg: a };
+  }
+  function add(a, b) {
+    if (isNum(a, 0)) return b;
+    if (isNum(b, 0)) return a;
+    if (a.type === 'num' && b.type === 'num') return num(a.value + b.value);
+    return { type: 'bin', op: '+', left: a, right: b };
+  }
+  function sub(a, b) {
+    if (isNum(b, 0)) return a;
+    if (isNum(a, 0)) return neg(b);
+    if (a.type === 'num' && b.type === 'num') return num(a.value - b.value);
+    return { type: 'bin', op: '-', left: a, right: b };
+  }
+  function mul(a, b) {
+    if (isNum(a, 0) || isNum(b, 0)) return num(0);
+    if (isNum(a, 1)) return b;
+    if (isNum(b, 1)) return a;
+    if (isNum(a, -1)) return neg(b);
+    if (isNum(b, -1)) return neg(a);
+    if (a.type === 'num' && b.type === 'num') return num(a.value * b.value);
+    return { type: 'bin', op: '*', left: a, right: b };
+  }
+  function div(a, b) {
+    if (isNum(a, 0)) return num(0);
+    if (isNum(b, 1)) return a;
+    if (a.type === 'num' && b.type === 'num' && b.value !== 0) return num(a.value / b.value);
+    return { type: 'bin', op: '/', left: a, right: b };
+  }
+  function pow(a, b) {
+    if (isNum(b, 0)) return num(1);
+    if (isNum(b, 1)) return a;
+    if (isNum(a, 1)) return num(1);
+    if (a.type === 'num' && b.type === 'num') {
+      const v = Math.pow(a.value, b.value);
+      if (isFinite(v)) return num(v);
+    }
+    return { type: 'bin', op: '^', left: a, right: b };
+  }
+  function call(name, u) { return { type: 'call', name: name, args: [u] }; }
+
+  // Function table: implementation, arity, and the derivative of the OUTER function.
+  const FUNCS = {
+    sin:   { arity: 1, impl: Math.sin,  d: function (u) { return call('cos', u); } },
+    cos:   { arity: 1, impl: Math.cos,  d: function (u) { return neg(call('sin', u)); } },
+    tan:   { arity: 1, impl: Math.tan,  d: function (u) { return div(num(1), pow(call('cos', u), num(2))); } },
+    asin:  { arity: 1, impl: Math.asin, d: function (u) { return div(num(1), call('sqrt', sub(num(1), pow(u, num(2))))); } },
+    acos:  { arity: 1, impl: Math.acos, d: function (u) { return neg(div(num(1), call('sqrt', sub(num(1), pow(u, num(2)))))); } },
+    atan:  { arity: 1, impl: Math.atan, d: function (u) { return div(num(1), add(num(1), pow(u, num(2)))); } },
+    sinh:  { arity: 1, impl: Math.sinh, d: function (u) { return call('cosh', u); } },
+    cosh:  { arity: 1, impl: Math.cosh, d: function (u) { return call('sinh', u); } },
+    tanh:  { arity: 1, impl: Math.tanh, d: function (u) { return div(num(1), pow(call('cosh', u), num(2))); } },
+    ln:    { arity: 1, impl: Math.log,  d: function (u) { return div(num(1), u); } },
+    log:   { arity: 1, impl: function (x) { return Math.log10(x); }, d: function (u) { return div(num(1), mul(u, num(Math.LN10))); } },
+    log2:  { arity: 1, impl: function (x) { return Math.log2(x); },  d: function (u) { return div(num(1), mul(u, num(Math.LN2))); } },
+    sqrt:  { arity: 1, impl: Math.sqrt, d: function (u) { return div(num(1), mul(num(2), call('sqrt', u))); } },
+    cbrt:  { arity: 1, impl: Math.cbrt, d: function (u) { return div(num(1), mul(num(3), pow(call('cbrt', u), num(2)))); } },
+    abs:   { arity: 1, impl: Math.abs,  d: function (u) { return div(u, call('abs', u)); } },
+    exp:   { arity: 1, impl: Math.exp,  d: function (u) { return call('exp', u); } }
+  };
+
+  function isAlphaChar(c) {
+    return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c === 'π';
+  }
+  function isDigitChar(c) { return c >= '0' && c <= '9'; }
+
+  function tokenize(src) {
+    const out = [];
+    let i = 0;
+    while (i < src.length) {
+      const c = src[i];
+      if (c === ' ' || c === '\t' || c === '\n') { i++; continue; }
+      if (isDigitChar(c) || c === '.') {
+        let j = i;
+        while (j < src.length && (isDigitChar(src[j]) || src[j] === '.')) j++;
+        const text = src.slice(i, j);
+        if ((text.match(/\./g) || []).length > 1) {
+          throw new CalcError('"' + text + '" is not a valid number');
+        }
+        out.push({ type: 'num', value: parseFloat(text) });
+        i = j;
+        continue;
+      }
+      if (isAlphaChar(c)) {
+        let j = i;
+        while (j < src.length && isAlphaChar(src[j])) j++;
+        out.push({ type: 'name', value: src.slice(i, j) });
+        i = j;
+        continue;
+      }
+      if (c === '×' || c === '·' || c === '⋅') { out.push({ type: 'op', value: '*' }); i++; continue; }
+      if (c === '−' || c === '–') { out.push({ type: 'op', value: '-' }); i++; continue; }
+      if (c === '÷') { out.push({ type: 'op', value: '/' }); i++; continue; }
+      if ('+-*/^(),'.indexOf(c) !== -1) { out.push({ type: 'op', value: c }); i++; continue; }
+      throw new CalcError('I do not understand the character "' + c + '"');
+    }
+    return out;
+  }
+
+  function parse(src) {
+    const tokens = tokenize(src);
+    if (!tokens.length) throw new CalcError('Please type a function first');
+    let p = 0;
+
+    function peek() { return tokens[p]; }
+    function isOp(v) { const t = tokens[p]; return t && t.type === 'op' && t.value === v; }
+    function eat(v) { if (isOp(v)) { p++; return true; } return false; }
+    function startsFactor(t) {
+      if (!t) return false;
+      if (t.type === 'num' || t.type === 'name') return true;
+      return t.type === 'op' && t.value === '(';
+    }
+
+    function expr() {
+      let node = term();
+      while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+        const op = tokens[p++].value;
+        node = { type: 'bin', op: op, left: node, right: term() };
+      }
+      return node;
+    }
+
+    function term() {
+      let node = unary();
+      for (;;) {
+        const t = peek();
+        if (t && t.type === 'op' && (t.value === '*' || t.value === '/')) {
+          const op = tokens[p++].value;
+          node = { type: 'bin', op: op, left: node, right: unary() };
+        } else if (startsFactor(t)) {
+          // implicit multiplication: 2x, 3sin(x), x(x+1)
+          node = { type: 'bin', op: '*', left: node, right: unary() };
+        } else {
+          break;
+        }
+      }
+      return node;
+    }
+
+    function unary() {
+      const t = peek();
+      if (t && t.type === 'op' && (t.value === '-' || t.value === '+')) {
+        p++;
+        const v = unary();
+        return t.value === '-' ? neg(v) : v;
+      }
+      return power();
+    }
+
+    function power() {
+      const base = primary();
+      if (isOp('^')) { p++; return { type: 'bin', op: '^', left: base, right: unary() }; }
+      return base;
+    }
+
+    function primary() {
+      const t = peek();
+      if (!t) throw new CalcError('The expression ends too early — a bracket may be unclosed');
+      if (t.type === 'num') { p++; return num(t.value); }
+      if (t.type === 'name') {
+        p++;
+        const raw = t.value;
+        const name = raw.toLowerCase();
+        if (isOp('(')) {
+          p++;
+          const args = [expr()];
+          while (eat(',')) args.push(expr());
+          if (!eat(')')) throw new CalcError('Missing a ")" after "' + raw + '("');
+          if (!FUNCS[name]) throw new CalcError('Unknown function "' + raw + '"');
+          if (FUNCS[name].arity !== args.length) {
+            throw new CalcError('"' + raw + '" takes ' + FUNCS[name].arity + ' argument');
+          }
+          return { type: 'call', name: name, args: args };
+        }
+        if (name === 'x') return { type: 'var', name: 'x' };
+        if (name === 'pi' || name === 'π') return num(Math.PI);
+        if (name === 'e') return num(Math.E);
+        throw new CalcError('Unknown name "' + raw + '" — the variable is x');
+      }
+      if (t.type === 'op' && t.value === '(') {
+        p++;
+        const inner = expr();
+        if (!eat(')')) throw new CalcError('Missing a ")"');
+        return inner;
+      }
+      throw new CalcError('Unexpected "' + t.value + '"');
+    }
+
+    const node = expr();
+    if (p < tokens.length) throw new CalcError('Unexpected "' + tokens[p].value + '" after the expression');
+    return node;
+  }
+
+  /* ============ 2. Evaluation ============ */
+
+  function evaluate(node, x) {
+    switch (node.type) {
+      case 'num': return node.value;
+      case 'var': return x;
+      case 'neg': return -evaluate(node.arg, x);
+      case 'call': return FUNCS[node.name].impl(evaluate(node.args[0], x));
+      case 'bin': {
+        const a = evaluate(node.left, x);
+        const b = evaluate(node.right, x);
+        switch (node.op) {
+          case '+': return a + b;
+          case '-': return a - b;
+          case '*': return a * b;
+          case '/': return a / b;
+          case '^': return Math.pow(a, b);
+        }
+      }
+    }
+    throw new CalcError('Cannot evaluate this expression');
+  }
+
+  function safeEval(node, x) {
+    try {
+      const v = evaluate(node, x);
+      return Number.isFinite(v) ? v : NaN;
+    } catch (e) {
+      return NaN;
+    }
+  }
+
+  /* ============ 3. Symbolic differentiation ============ */
+
+  function diff(node) {
+    switch (node.type) {
+      case 'num': return num(0);
+      case 'var': return num(1);
+      case 'neg': return neg(diff(node.arg));
+      case 'call': {
+        const u = node.args[0];
+        return mul(FUNCS[node.name].d(u), diff(u));
+      }
+      case 'bin': {
+        const u = node.left, v = node.right;
+        const du = diff(u), dv = diff(v);
+        if (node.op === '+') return add(du, dv);
+        if (node.op === '-') return sub(du, dv);
+        if (node.op === '*') return add(mul(du, v), mul(u, dv));
+        if (node.op === '/') return div(sub(mul(du, v), mul(u, dv)), pow(v, num(2)));
+        if (node.op === '^') {
+          if (v.type === 'num') {
+            // power rule (works for any real exponent)
+            return mul(mul(num(v.value), pow(u, num(v.value - 1))), du);
+          }
+          // general case: u^v = exp(v·ln u)
+          return mul(node, add(mul(dv, call('ln', u)), div(mul(v, du), u)));
+        }
+      }
+    }
+    throw new CalcError('Cannot differentiate this expression');
+  }
+
+  const PREC = { '+': 1, '-': 1, '*': 2, '/': 2, '^': 3 };
+
+  function precOf(n) {
+    if (n.type === 'bin') return PREC[n.op];
+    if (n.type === 'neg') return 4;
+    return 5;
+  }
+
+  function needsParens(child, parentOp, side) {
+    if (child.type === 'neg' && parentOp === '^' && side === 'left') return true;
+    if (child.type === 'neg' && (parentOp === '*' || parentOp === '/') && side === 'right') return true;
+    const cp = precOf(child), pp = PREC[parentOp];
+    if (cp < pp) return true;
+    if (cp > pp) return false;
+    if (parentOp === '-' || parentOp === '/') return side === 'right';
+    if (parentOp === '^') return side === 'left';
+    return false;
+  }
+
+  function fmtNum(v) {
+    if (!isFinite(v)) return v > 0 ? '∞' : '−∞';
+    if (v === 0) return '0';
+    const a = Math.abs(v);
+    if (a >= 1e7 || a < 1e-4) return v.toExponential(5).replace('e', 'e');
+    const s = String(parseFloat(v.toPrecision(10)));
+    return s;
+  }
+
+  function str(node) {
+    switch (node.type) {
+      case 'num': return fmtNum(node.value);
+      case 'var': return 'x';
+      case 'neg': {
+        const inner = str(node.arg);
+        return node.arg.type === 'bin' ? '−(' + inner + ')' : '−' + inner;
+      }
+      case 'call': return node.name + '(' + node.args.map(str).join(', ') + ')';
+      case 'bin': {
+        const op = node.op === '*' ? '·' : (node.op === '-' ? '−' : node.op);
+        const sep = (node.op === '+' || node.op === '-') ? ' ' : '';
+        const L = str(node.left);
+        const R = str(node.right);
+        const l = needsParens(node.left, node.op, 'left') ? '(' + L + ')' : L;
+        const r = needsParens(node.right, node.op, 'right') ? '(' + R + ')' : R;
+        return l + sep + op + sep + r;
+      }
+    }
+    return '?';
+  }
+
+  function pretty(node) {
+    return str(node).replace(/·/g, '·');
+  }
+
+  /* ============ 4. Numerical methods ============ */
+
+  function simpson(node, a, b, n) {
+    if (n % 2) n += 1;
+    const h = (b - a) / n;
+    let s = safeEval(node, a) + safeEval(node, b);
+    if (!isFinite(s)) return NaN;
+    for (let i = 1; i < n; i++) {
+      const v = safeEval(node, a + i * h);
+      if (!isFinite(v)) return NaN;
+      s += (i % 2 ? 4 : 2) * v;
+    }
+    return s * h / 3;
+  }
+
+  function trapezoid(node, a, b, n) {
+    const h = (b - a) / n;
+    let s = 0;
+    for (let i = 0; i < n; i++) {
+      const v1 = safeEval(node, a + i * h);
+      const v2 = safeEval(node, a + (i + 1) * h);
+      if (!isFinite(v1) || !isFinite(v2)) return NaN;
+      s += (v1 + v2) / 2 * h;
+    }
+    return s;
+  }
+
+  function limitAt(node, a) {
+    const hs = [1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6];
+    const left = hs.map(function (h) { return safeEval(node, a - h); });
+    const right = hs.map(function (h) { return safeEval(node, a + h); });
+
+    // A side has "settled" when the last two steps got smaller and the
+    // remaining gap is small compared with the value itself. This accepts
+    // slow linear convergence (e.g. (x^2-1)/(x-1)) and rejects divergence
+    // (e.g. 1/x, whose steps keep growing).
+    function settled(arr) {
+      const n = arr.length;
+      const tail = arr.slice(-3);
+      if (tail.some(function (v) { return !isFinite(v); })) return false;
+      const d1 = arr[n - 2] - arr[n - 3];
+      const d2 = arr[n - 1] - arr[n - 2];
+      const shrinking = Math.abs(d2) <= Math.abs(d1) * 1.25 + 1e-12;
+      const small = Math.abs(d2) <= 1e-3 * Math.max(1, Math.abs(arr[n - 1]));
+      return shrinking && small;
+    }
+
+    const L = left[left.length - 1];
+    const R = right[right.length - 1];
+    const leftOk = settled(left);
+    const rightOk = settled(right);
+    let value = NaN, twoSided = false;
+
+    if (leftOk && rightOk && Math.abs(L - R) <= 1e-4 * Math.max(1, Math.abs(L))) {
+      value = (L + R) / 2;
+      twoSided = true;
+    }
+    return { left: left, right: right, L: L, R: R, leftOk: leftOk, rightOk: rightOk, value: value, twoSided: twoSided };
+  }
+
+  /* ============ 5. Graph renderer ============ */
+
+  const graphState = { last: null };
+
+  function niceStep(range, target) {
+    const raw = range / target;
+    const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    const n = raw / mag;
+    const mult = n < 1.5 ? 1 : n < 3 ? 2 : n < 7 ? 5 : 10;
+    return mult * mag;
+  }
+
+  function drawGraph(opts) {
+    const cvs = document.getElementById('graph');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = cvs.clientWidth || 640;
+    const H = cvs.clientHeight || 330;
+    cvs.width = Math.round(W * dpr);
+    cvs.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+
+    const pad = { l: 46, r: 18, t: 18, b: 30 };
+    const pw = Math.max(10, W - pad.l - pad.r);
+    const ph = Math.max(10, H - pad.t - pad.b);
+
+    // x-domain
+    let x0, x1;
+    if (opts.mode === 'integral') {
+      const a = Math.min(opts.a, opts.b), b = Math.max(opts.a, opts.b);
+      const w = (b - a) || 1;
+      x0 = a - w * 0.18; x1 = b + w * 0.18;
+    } else {
+      const c = opts.point;
+      x0 = c - 6; x1 = c + 6;
+    }
+    if (!isFinite(x0) || !isFinite(x1) || x1 - x0 < 1e-9) { x0 = -6; x1 = 6; }
+
+    // sample the curve
+    const N = 640;
+    const samples = [];
+    for (let i = 0; i <= N; i++) {
+      const x = x0 + (x1 - x0) * i / N;
+      let y = safeEval(opts.ast, x);
+      if (!isFinite(y) || Math.abs(y) > 1e9) y = NaN;
+      samples.push({ x: x, y: y });
+    }
+
+    // y-domain from the 2nd..98th percentile, always including 0
+    const ys = samples.map(function (s) { return s.y; }).filter(function (v) { return isFinite(v); });
+    ys.sort(function (a, b) { return a - b; });
+    let lo, hi;
+    if (ys.length >= 4) {
+      lo = ys[Math.floor(ys.length * 0.02)];
+      hi = ys[Math.floor(ys.length * 0.98)];
+    } else if (ys.length) {
+      lo = ys[0]; hi = ys[ys.length - 1];
+    } else {
+      lo = -5; hi = 5;
+    }
+    lo = Math.min(lo, 0); hi = Math.max(hi, 0);
+    if (!isFinite(lo) || !isFinite(hi) || hi - lo < 1e-9) { lo = -1; hi = 1; }
+    const spanY = hi - lo;
+    lo -= spanY * 0.10; hi += spanY * 0.10;
+
+    const X = function (x) { return pad.l + (x - x0) / (x1 - x0) * pw; };
+    const Y = function (y) { return pad.t + (hi - y) / (hi - lo) * ph; };
+
+    // --- grid ---
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.fillStyle = '#6f7d9c';
+    ctx.font = '11px ui-monospace, monospace';
+
+    const stepX = niceStep(x1 - x0, Math.max(4, Math.floor(pw / 90)));
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let gx = Math.ceil(x0 / stepX) * stepX; gx <= x1; gx += stepX) {
+      const px = X(gx);
+      ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+      ctx.fillText(trimNum(gx, stepX), px, pad.t + ph + 7);
+    }
+
+    const stepY = niceStep(hi - lo, Math.max(3, Math.floor(ph / 46)));
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let gy = Math.ceil(lo / stepY) * stepY; gy <= hi; gy += stepY) {
+      const py = Y(gy);
+      ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+      ctx.fillText(trimNum(gy, stepY), pad.l - 8, py);
+    }
+
+    // --- axes ---
+    const axisY = Math.min(Math.max(Y(0), pad.t), pad.t + ph);
+    const axisX = Math.min(Math.max(X(0), pad.l), pad.l + pw);
+    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(pad.l, axisY); ctx.lineTo(pad.l + pw, axisY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(axisX, pad.t); ctx.lineTo(axisX, pad.t + ph); ctx.stroke();
+
+    // --- shaded area (integral mode) ---
+    if (opts.mode === 'integral') {
+      const a = Math.min(opts.a, opts.b), b = Math.max(opts.a, opts.b);
+      const M = 320;
+      ctx.beginPath();
+      ctx.moveTo(X(a), Y(0));
+      for (let i = 0; i <= M; i++) {
+        const x = a + (b - a) * i / M;
+        const y = safeEval(opts.ast, x);
+        if (!isFinite(y)) { ctx.closePath(); break; }
+        ctx.lineTo(X(x), Y(Math.max(Math.min(y, hi), lo)));
+      }
+      ctx.lineTo(X(b), Y(0));
+      ctx.closePath();
+      const grad = ctx.createLinearGradient(0, pad.t, 0, pad.t + ph);
+      grad.addColorStop(0, 'rgba(167,139,250,0.42)');
+      grad.addColorStop(1, 'rgba(167,139,250,0.10)');
+      ctx.fillStyle = grad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(167,139,250,0.85)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    // --- curve ---
+    ctx.beginPath();
+    let pen = false;
+    for (let i = 0; i < samples.length; i++) {
+      const s = samples[i];
+      if (!isFinite(s.y) || s.y > hi + (hi - lo) * 4 || s.y < lo - (hi - lo) * 4) {
+        pen = false;
+        continue;
+      }
+      const px = X(s.x), py = Y(s.y);
+      if (!pen) { ctx.moveTo(px, py); pen = true; }
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = '#4ade80';
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.shadowColor = 'rgba(74,222,128,0.45)';
+    ctx.shadowBlur = 10;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // --- tangent line (derivative mode) ---
+    if (opts.mode === 'derivative' && opts.slope !== null && isFinite(opts.slope) && isFinite(opts.fa)) {
+      const m = opts.slope, c = opts.fa - m * opts.point;
+      const yAt = function (x) { return m * x + c; };
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(pad.l, pad.t, pw, ph);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.moveTo(X(x0), Y(yAt(x0)));
+      ctx.lineTo(X(x1), Y(yAt(x1)));
+      ctx.strokeStyle = 'rgba(56,189,248,0.9)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([7, 5]);
+      ctx.stroke();
+      ctx.restore();
+
+      // point marker
+      const px = X(opts.point), py = Y(opts.fa);
+      if (px >= pad.l - 2 && px <= pad.l + pw + 2 && py >= pad.t - 2 && py <= pad.t + ph + 2) {
+        ctx.beginPath(); ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#38bdf8'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#06131f'; ctx.stroke();
+      }
+    }
+
+    // --- limit marker ---
+    if (opts.mode === 'limit') {
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = 'rgba(56,189,248,0.75)';
+      ctx.lineWidth = 1.4;
+      const px = X(opts.point);
+      if (px >= pad.l && px <= pad.l + pw) {
+        ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
+      }
+      if (isFinite(opts.limitValue)) {
+        const py = Y(opts.limitValue);
+        if (py >= pad.t && py <= pad.t + ph) {
+          ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    graphState.last = opts;
+  }
+
+  function trimNum(v, step) {
+    if (Math.abs(v) < step / 1000) return '0';
+    const decimals = Math.max(0, Math.min(6, -Math.floor(Math.log10(step))));
+    let s = v.toFixed(decimals);
+    if (s.indexOf('.') !== -1) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
+  }
+
+  /* ============ 6. UI wiring ============ */
+
+  const EXAMPLES = {
+    derivative: ['x^2', 'sin(x)*x', 'exp(-x^2)', '1/(1+x^2)', 'sqrt(x)', 'x^3 - 3x + 1', 'ln(x)/x'],
+    integral: ['x^2', 'sin(x)', '1/(1+x^2)', 'exp(-x^2)', 'sqrt(x)', 'x*exp(x)'],
+    limit: ['sin(x)/x', '(x^2 - 1)/(x - 1)', '(1 - cos(x))/x^2', 'tan(x)/x', 'x^2']
+  };
+  const DEFAULTS = {
+    derivative: { fn: 'x^2', point: 2 },
+    integral: { fn: 'x^2', lower: 0, upper: 1 },
+    limit: { fn: 'sin(x)/x', point: 0 }
+  };
+
+  let mode = 'derivative';
+
+  const $ = function (id) { return document.getElementById(id); };
+  const form = $('form');
+  const fnInput = $('fn');
+  const pointInput = $('point');
+  const lowerInput = $('lower');
+  const upperInput = $('upper');
+  const pointField = $('pointField');
+  const intervalField = $('intervalField');
+  const resultLabel = $('resultLabel');
+  const resultValue = $('resultValue');
+  const resultSub = $('resultSub');
+  const stepsBox = $('steps');
+  const extraBox = $('extra');
+  const legend = $('legend');
+  const panelTitle = $('panelTitle');
+  const fnPre = $('fnPre');
+
+  function setRows(rows) {
+    stepsBox.innerHTML = '';
+    rows.forEach(function (pair) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const k = document.createElement('span');
+      k.className = 'k';
+      k.textContent = pair[0];
+      const v = document.createElement('span');
+      v.className = 'v';
+      v.textContent = pair[1];
+      row.appendChild(k);
+      row.appendChild(v);
+      stepsBox.appendChild(row);
+    });
+  }
+
+  function showError(title, message) {
+    resultLabel.textContent = 'Something is off';
+    resultValue.textContent = '—';
+    resultValue.className = 'result-value';
+    resultSub.textContent = title;
+    stepsBox.innerHTML = '';
+    extraBox.innerHTML = '';
+    const box = document.createElement('div');
+    box.className = 'error-box';
+    const t = document.createElement('div');
+    t.className = 't';
+    t.textContent = title;
+    const m = document.createElement('div');
+    m.className = 'm';
+    m.textContent = message;
+    box.appendChild(t);
+    box.appendChild(m);
+    stepsBox.appendChild(box);
+  }
+
+  function setLegend(parts) {
+    legend.innerHTML = '';
+    parts.forEach(function (p) {
+      const s = document.createElement('span');
+      const i = document.createElement('i');
+      i.className = 'swatch ' + p.cls;
+      s.appendChild(i);
+      s.appendChild(document.createTextNode(p.text));
+      legend.appendChild(s);
+    });
+  }
+
+  function switchMode(next) {
+    mode = next;
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.setAttribute('aria-selected', String(t.dataset.mode === next));
+    });
+    pointField.hidden = next === 'integral';
+    intervalField.hidden = next !== 'integral';
+    panelTitle.textContent = next === 'derivative' ? 'Derivative · d/dx'
+      : next === 'integral' ? 'Definite integral · ∫'
+      : 'Limit · lim';
+    fnPre.textContent = 'f(x) =';
+    buildExamples();
+    const d = DEFAULTS[next];
+    fnInput.value = d.fn;
+    if (next === 'integral') { lowerInput.value = d.lower; upperInput.value = d.upper; }
+    else { pointInput.value = d.point; }
+    run();
+  }
+
+  function buildExamples() {
+    const box = $('examples');
+    box.innerHTML = '';
+    EXAMPLES[mode].forEach(function (ex) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = ex;
+      b.addEventListener('click', function () {
+        fnInput.value = ex;
+        if (mode === 'limit' && ex === 'sin(x)/x') pointInput.value = '0';
+        if (mode === 'limit' && ex === '(x^2 - 1)/(x - 1)') pointInput.value = '1';
+        if (mode === 'limit' && ex === '(1 - cos(x))/x^2') pointInput.value = '0';
+        if (mode === 'limit' && ex === 'tan(x)/x') pointInput.value = '0';
+        run();
+      });
+      box.appendChild(b);
+    });
+  }
+
+  function run() {
+    fnInput.removeAttribute('aria-invalid');
+    let ast;
+    try {
+      ast = parse(fnInput.value);
+    } catch (e) {
+      fnInput.setAttribute('aria-invalid', 'true');
+      showError('I could not read that expression', e.message || String(e));
+      return;
+    }
+
+    if (mode === 'derivative') runDerivative(ast);
+    else if (mode === 'integral') runIntegral(ast);
+    else runLimit(ast);
+  }
+
+  function runDerivative(ast) {
+    const a = parseFloat(pointInput.value);
+    if (!isFinite(a)) { showError('Missing point', 'Type a number in "Evaluate at x =".'); return; }
+
+    let dast, dtext;
+    try {
+      dast = diff(ast);
+      dtext = pretty(dast);
+    } catch (e) {
+      dast = null;
+      dtext = '—';
+    }
+
+    const fa = safeEval(ast, a);
+    const slope = dast ? safeEval(dast, a) : NaN;
+
+    resultLabel.textContent = 'Derivative at x = ' + fmtNum(a);
+    if (isFinite(slope)) {
+      resultValue.textContent = 'f′(' + fmtNum(a) + ') = ' + fmtNum(slope);
+      resultValue.className = 'result-value';
+      resultSub.textContent = isFinite(fa)
+        ? 'Tangent touches the curve at (' + fmtNum(a) + ', ' + fmtNum(fa) + ')'
+        : 'The function is not defined at this point';
+    } else {
+      resultValue.textContent = 'not defined here';
+      resultValue.className = 'result-value small';
+      resultSub.textContent = 'The derivative does not exist at x = ' + fmtNum(a);
+    }
+
+    const rows = [['f(x)', pretty(ast)], ['f′(x)', dtext]];
+    if (isFinite(fa)) rows.push(['f(' + fmtNum(a) + ')', fmtNum(fa)]);
+    if (isFinite(slope)) {
+      rows.push(['f′(' + fmtNum(a) + ')', fmtNum(slope)]);
+      const c = fa - slope * a;
+      rows.push(['Tangent line', 'y = ' + fmtNum(slope) + '·x ' + (c >= 0 ? '+ ' : '− ') + fmtNum(Math.abs(c))]);
+    }
+    setRows(rows);
+
+    extraBox.innerHTML = '';
+    setLegend([
+      { cls: 'curve', text: 'f(x)' },
+      { cls: 'tangent', text: 'tangent at x = ' + fmtNum(a) }
+    ]);
+    drawGraph({ ast: ast, mode: 'derivative', point: a, slope: isFinite(slope) ? slope : null, fa: fa });
+  }
+
+  function runIntegral(ast) {
+    let a = parseFloat(lowerInput.value);
+    let b = parseFloat(upperInput.value);
+    if (!isFinite(a) || !isFinite(b)) { showError('Missing limits', 'Fill in both a and b.'); return; }
+    if (a === b) { showError('Empty interval', 'a and b are the same, so the area is 0.'); return; }
+
+    const n = 2000;
+    const value = simpson(ast, a, b, n);
+    const trap = trapezoid(ast, a, b, n);
+
+    resultLabel.textContent = 'Definite integral';
+    if (isFinite(value)) {
+      resultValue.textContent = '∫ = ' + fmtNum(value);
+      resultValue.className = 'result-value';
+      resultSub.textContent = 'from x = ' + fmtNum(a) + ' to x = ' + fmtNum(b);
+    } else {
+      resultValue.textContent = 'cannot integrate';
+      resultValue.className = 'result-value small';
+      resultSub.textContent = 'f(x) is not finite everywhere on [' + fmtNum(a) + ', ' + fmtNum(b) + ']';
+    }
+
+    const rows = [
+      ['f(x)', pretty(ast)],
+      ['Interval', '[' + fmtNum(a) + ', ' + fmtNum(b) + ']'],
+      ['Simpson (n = ' + n + ')', isFinite(value) ? fmtNum(value) : '—'],
+      ['Trapezoid (n = ' + n + ')', isFinite(trap) ? fmtNum(trap) : '—']
+    ];
+    if (isFinite(value) && isFinite(trap)) {
+      rows.push(['Difference', fmtNum(Math.abs(value - trap))]);
+    }
+    setRows(rows);
+
+    extraBox.innerHTML = '';
+    setLegend([
+      { cls: 'curve', text: 'f(x)' },
+      { cls: 'area', text: 'area being integrated' }
+    ]);
+    drawGraph({ ast: ast, mode: 'integral', a: a, b: b });
+  }
+
+  function runLimit(ast) {
+    const a = parseFloat(pointInput.value);
+    if (!isFinite(a)) { showError('Missing point', 'Type the value x is approaching.'); return; }
+
+    const r = limitAt(ast, a);
+    resultLabel.textContent = 'Limit as x → ' + fmtNum(a);
+
+    if (r.twoSided) {
+      resultValue.textContent = 'lim = ' + fmtNum(r.value);
+      resultValue.className = 'result-value';
+      const direct = safeEval(ast, a);
+      if (isFinite(direct) && Math.abs(direct - r.value) < 1e-6 * Math.max(1, Math.abs(r.value))) {
+        resultSub.textContent = 'f is continuous here, so the limit equals f(' + fmtNum(a) + ')';
+      } else {
+        resultSub.textContent = 'Both sides settle on the same value (a removable gap)';
+      }
+    } else {
+      resultValue.textContent = 'the limit does not exist';
+      resultValue.className = 'result-value small';
+      if (!r.leftOk && !r.rightOk) resultSub.textContent = 'Neither side settles on a finite value';
+      else if (!r.leftOk) resultSub.textContent = 'The left side does not settle on a finite value';
+      else if (!r.rightOk) resultSub.textContent = 'The right side does not settle on a finite value';
+      else resultSub.textContent = 'Left limit ' + fmtNum(r.L) + ' ≠ right limit ' + fmtNum(r.R);
+    }
+
+    setRows([
+      ['f(x)', pretty(ast)],
+      ['Approaching', 'x → ' + fmtNum(a)],
+      ['From the left', r.leftOk ? fmtNum(r.L) : 'no finite value'],
+      ['From the right', r.rightOk ? fmtNum(r.R) : 'no finite value'],
+      ['Two-sided limit', r.twoSided ? fmtNum(r.value) : 'does not exist']
+    ]);
+
+    // numeric evidence table
+    extraBox.innerHTML = '';
+    const wrap = document.createElement('div');
+    wrap.style.marginTop = '16px';
+    const cap = document.createElement('div');
+    cap.className = 'panel-title';
+    cap.textContent = 'Numeric evidence';
+    const table = document.createElement('table');
+    table.className = 'limit-table';
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    ['h', 'f(a − h)', 'f(a + h)'].forEach(function (h) {
+      const th = document.createElement('th');
+      th.textContent = h;
+      hr.appendChild(th);
+    });
+    thead.appendChild(hr);
+    const tbody = document.createElement('tbody');
+    [1e-1, 1e-2, 1e-3, 1e-4, 1e-5, 1e-6].forEach(function (h, i) {
+      const tr = document.createElement('tr');
+      const c1 = document.createElement('td'); c1.textContent = String(h);
+      const c2 = document.createElement('td'); c2.textContent = isFinite(r.left[i]) ? fmtNum(r.left[i]) : '—';
+      const c3 = document.createElement('td'); c3.textContent = isFinite(r.right[i]) ? fmtNum(r.right[i]) : '—';
+      tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(thead);
+    table.appendChild(tbody);
+    wrap.appendChild(cap);
+    wrap.appendChild(table);
+    extraBox.appendChild(wrap);
+
+    setLegend([
+      { cls: 'curve', text: 'f(x)' },
+      { cls: 'tangent', text: 'x = ' + fmtNum(a) + (r.twoSided ? ' and y = ' + fmtNum(r.value) : '') }
+    ]);
+    drawGraph({ ast: ast, mode: 'limit', point: a, limitValue: r.twoSided ? r.value : NaN });
+  }
+
+  /* ---------- events ---------- */
+  document.querySelectorAll('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () { switchMode(tab.dataset.mode); });
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    run();
+  });
+
+  $('resetBtn').addEventListener('click', function () { switchMode(mode); });
+
+  // live update while typing (debounced)
+  let timer = null;
+  function debounced() {
+    clearTimeout(timer);
+    timer = setTimeout(run, 320);
+  }
+  [fnInput, pointInput, lowerInput, upperInput].forEach(function (el) {
+    el.addEventListener('input', debounced);
+  });
+
+  window.addEventListener('resize', function () {
+    if (graphState.last) drawGraph(graphState.last);
+  });
+
+  /* ---------- boot ---------- */
+  buildExamples();
+  switchMode('derivative');
+})();
+</script>
+</body>
+</html>
